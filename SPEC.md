@@ -1,6 +1,6 @@
 # Provider Directory API: Partner Integration Guide
 
-**API version:** 1.1.0 · **Base path:** `/v1` · **Format:** JSON over HTTPS
+**API version:** 1.2.0 · **Base path:** `/v1` · **Format:** JSON over HTTPS
 
 This guide is for teams integrating with the Provider Directory. It covers everything you need to call the API
 without asking us questions. The machine-readable contract is [`docs/openapi.json`](docs/openapi.json), and a
@@ -58,6 +58,7 @@ Send your key in the `X-API-Key` header on every request to `/v1`. Keys are issu
 |---|---|---|---|---|
 | `GET` | `/v1/providers` | read | 200 | Search with filters and pagination |
 | `GET` | `/v1/providers/{npi}` | read | 200 | Fetch one provider |
+| `GET` | `/v1/specialties` | read | 200 | Specialties with provider counts (1.2.0) |
 | `POST` | `/v1/providers` | write | 201 + `Location` header | Create a provider |
 | `PATCH` | `/v1/providers/{npi}` | write | 200 | Partial update |
 | `DELETE` | `/v1/providers/{npi}` | write | 204 | Delete a provider and its locations |
@@ -79,6 +80,19 @@ All filters are optional and combine with AND.
 | `page_size` | int 1–100 | Default 20 |
 
 Results are sorted by last name, first name, then NPI, so paging is stable.
+
+### Specialties (`GET /v1/specialties`)
+
+Returns every specialty in the directory with how many providers have it, most common first. Use it to
+build a specialty picker instead of hardcoding a list. Optional `state` limits the count to providers with
+a location in that state.
+
+```json
+{ "items": [ { "specialty": "Cardiology", "providers": 12 }, { "specialty": "Pediatrics", "providers": 7 } ] }
+```
+
+Specialties that differ only by case are counted together, matching how the `specialty` search filter works.
+Pass a returned `specialty` value straight into `GET /v1/providers?specialty=...`.
 
 ### Updates (`PATCH`)
 
@@ -160,6 +174,7 @@ change that shipped as a minor API version because it was additive.
 
 | Version | Changes |
 |---|---|
+| 1.2.0 | Added `GET /v1/specialties` |
 | 1.1.0 | Added `accepting_new_patients` to providers (default `true`) and as a search filter |
 | 1.0.0 | Initial release: search, get, create, update, delete providers; API keys with read/write scopes |
 

@@ -3,7 +3,7 @@
   "info": {
     "title": "Provider Directory API",
     "description": "\nLook up healthcare providers by NPI, specialty, name, or location.\n\n* Authenticate with an `X-API-Key` header. Read keys can search and fetch; write keys can also create,\n  update, and delete.\n* Every error has the same shape: `{\"error\": {\"code\", \"message\", \"details\"}}`. Branch on `code`.\n* The `/v1` contract only grows. New optional fields and endpoints can appear; nothing is removed or\n  renamed inside `/v1`. See SPEC.md for the full partner guide and versioning policy.\n",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "paths": {
     "/health": {
@@ -525,6 +525,83 @@
           }
         }
       }
+    },
+    "/v1/specialties": {
+      "get": {
+        "tags": [
+          "specialties"
+        ],
+        "summary": "List specialties with provider counts",
+        "description": "Lets partners build a specialty picker from real data instead of hardcoding a list.\n\nSpecialties that differ only by case (\"Cardiology\", \"cardiology\") are counted together, the same way\nthe `specialty` search filter matches them.",
+        "operationId": "list_specialties_v1_specialties_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only count providers with a location in this state",
+              "title": "State"
+            },
+            "description": "Only count providers with a location in this state"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialtyList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "API key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1010,6 +1087,46 @@
         "type": "object",
         "title": "ProviderUpdate",
         "description": "Partial update. NPI is the identifier and can't change. If `locations` is sent, it replaces the list."
+      },
+      "SpecialtyCount": {
+        "properties": {
+          "specialty": {
+            "type": "string",
+            "title": "Specialty",
+            "examples": [
+              "Cardiology"
+            ]
+          },
+          "providers": {
+            "type": "integer",
+            "title": "Providers",
+            "examples": [
+              12
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "specialty",
+          "providers"
+        ],
+        "title": "SpecialtyCount"
+      },
+      "SpecialtyList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SpecialtyCount"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "SpecialtyList"
       }
     },
     "securitySchemes": {

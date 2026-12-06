@@ -112,6 +112,15 @@ class ProviderPage(BaseModel):
     page_size: int
 
 
+class SpecialtyCount(BaseModel):
+    specialty: str = Field(examples=["Cardiology"])
+    providers: int = Field(examples=[12])
+
+
+class SpecialtyList(BaseModel):
+    items: list[SpecialtyCount]
+
+
 class ErrorDetail(BaseModel):
     field: str
     message: str

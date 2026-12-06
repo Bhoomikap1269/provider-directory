@@ -2,6 +2,11 @@
 
 API versions follow the policy in SPEC.md section 6. Migration numbers refer to `migrations/versions/`.
 
+## 1.2.0
+
+- `GET /v1/specialties`: every specialty with its provider count, most common first, optional `state`
+  filter. Additive, existing clients are unaffected. No schema change.
+
 ## 1.1.0
 
 - Providers have `accepting_new_patients` (boolean, default `true`). Additive, existing clients are unaffected.

@@ -16,7 +16,7 @@ Docker · GitHub Actions
 
 ## What's in it
 
-- **REST endpoints** under `/v1/providers`: search (specialty, last-name prefix, state, ZIP, accepting
+- **REST endpoints** under `/v1/providers` and `/v1/specialties`: search (specialty, last-name prefix, state, ZIP, accepting
   new patients, pagination), get by NPI, create, partial update, delete. Health and readiness checks too.
 - **Input validation with Pydantic.** NPIs must pass the CMS Luhn check digit. Phones get normalized to
   E.164, states to uppercase codes. ZIP and ZIP+4 are both accepted. Unknown fields are rejected instead of
@@ -30,7 +30,7 @@ Docker · GitHub Actions
 
 ## Tests and CI
 
-71 tests, **100% line and branch coverage**, run against a real PostgreSQL database migrated with the same
+76 tests, **100% line and branch coverage**, run against a real PostgreSQL database migrated with the same
 scripts production uses. CI fails below 90%.
 
 Three tests guard the contract itself, not just the code:
