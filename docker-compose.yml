@@ -1,0 +1,30 @@
+# Local stack: Postgres + the API.
+#   docker compose up --build
+#   docker compose exec api python scripts/seed_demo.py     (sample providers + API keys)
+# Interactive docs: http://localhost:8000/docs
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: providers
+      POSTGRES_PASSWORD: providers
+      POSTGRES_DB: providers
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U providers"]
+      interval: 3s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://providers:providers@db:5432/providers
+    ports: ["8000:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
