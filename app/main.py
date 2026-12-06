@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 from app import API_VERSION, errors
-from app.routers import health, providers
+from app.routers import health, providers, specialties
 
 DESCRIPTION = """
 Look up healthcare providers by NPI, specialty, name, or location.
@@ -19,6 +19,7 @@ def create_app() -> FastAPI:
     errors.install(app)
     app.include_router(health.router)
     app.include_router(providers.router)
+    app.include_router(specialties.router)
     return app
 
 

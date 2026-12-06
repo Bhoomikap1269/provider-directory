@@ -189,3 +189,35 @@ class TestDelete:
 
     def test_unknown_npi_is_404(self, client, write_headers):
         assert client.delete(f"/v1/providers/{make_npi(9)}", headers=write_headers).status_code == 404
+
+
+class TestSpecialties:
+    def test_counts_merge_case_and_sort_by_count(self, client, read_headers, create):
+        create(1, specialty="Cardiology")
+        create(2, specialty="cardiology")
+        create(3, specialty="Pediatrics")
+        res = client.get("/v1/specialties", headers=read_headers)
+        assert res.status_code == 200
+        assert res.json()["items"] == [
+            {"specialty": "Cardiology", "providers": 2},
+            {"specialty": "Pediatrics", "providers": 1},
+        ]
+
+    def test_ties_sort_alphabetically(self, client, read_headers, create):
+        create(1, specialty="Urology")
+        create(2, specialty="Allergy")
+        names = [i["specialty"] for i in client.get("/v1/specialties", headers=read_headers).json()["items"]]
+        assert names == ["Allergy", "Urology"]
+
+    def test_state_filter(self, client, read_headers, create):
+        oh = [{"address_line1": "1 A St", "city": "Columbus", "state": "OH", "zip": "43215"}]
+        create(1, specialty="Cardiology")  # default location is in IN
+        create(2, specialty="Pediatrics", locations=oh)
+        res = client.get("/v1/specialties", headers=read_headers, params={"state": "oh"})
+        assert res.json()["items"] == [{"specialty": "Pediatrics", "providers": 1}]
+
+    def test_empty_directory(self, client, read_headers):
+        assert client.get("/v1/specialties", headers=read_headers).json() == {"items": []}
+
+    def test_needs_a_key(self, client):
+        assert client.get("/v1/specialties").status_code == 401

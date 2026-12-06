@@ -1,6 +1,6 @@
 [project]
 name = "provider-directory"
-version = "1.1.0"
+version = "1.2.0"
 description = "Provider Directory API: a FastAPI + PostgreSQL service partners use to look up healthcare providers"
 requires-python = ">=3.12"
 dependencies = [
